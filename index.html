@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zotix Academy — Learn Coding. Build Real Things.</title>
+<meta name="description" content="Project-based coding courses: HTML, web dev, UI/UX, game dev. No boring lectures — build real things from lesson one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#0a0a0d;
+  --surface:#111116;
+  --card:#16161d;
+  --card-hi:#1c1c25;
+  --border:#26262f;
+  --border-hi:#34343f;
+  --text:#eef0f6;
+  --muted:#8a8c9c;
+  --dim:#5c5e6e;
+  --cyan:#00c3ff;
+  --cyan-dim:rgba(0,195,255,.1);
+  --green:#00ff99;
+  --green-dim:rgba(0,255,153,.1);
+  --purple:#a78bfa;
+  --purple-dim:rgba(167,139,250,.1);
+  --orange:#ffa040;
+  --orange-dim:rgba(255,160,64,.1);
+  --red:#ff4466;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --nav-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);background:var(--bg);color:var(--text);
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:rgba(0,195,255,.3)}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--body)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+
+/* ============ BACKGROUND ATMOSPHERE ============ */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,195,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,195,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+}
+.bg-glow{
+  position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(120px);opacity:.14;
+}
+.bg-glow.g1{width:600px;height:600px;background:var(--cyan);top:-280px;left:50%;transform:translateX(-50%)}
+.bg-glow.g2{width:400px;height:400px;background:var(--purple);top:40%;right:-200px;opacity:.08}
+
+/* ============ NAV ============ */
+.nav{
+  position:sticky;top:0;z-index:100;height:var(--nav-h);
+  background:rgba(10,10,13,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(24px,calc((100vw - 1180px)/2));
+}
+.logo{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.4px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cyan),#0077ff);
+  font-family:var(--mono);font-size:15px;font-weight:700;color:#000;
+  box-shadow:0 0 20px rgba(0,195,255,.35);
+}
+.logo b{color:var(--cyan);font-weight:700}
+.nav-links{display:flex;gap:4px}
+.nav-link{
+  padding:8px 14px;border-radius:8px;font-size:14px;color:var(--muted);cursor:pointer;
+  background:none;border:none;transition:color .2s,background .2s;
+}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-link.active{color:var(--cyan);background:var(--cyan-dim)}
+.nav-cta{
+  background:var(--cyan);color:#000;border:none;padding:9px 18px;border-radius:8px;
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .2s;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,195,255,.4)}
+.nav-burger{display:none;background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;padding:6px}
+
+/* ============ VIEWS ============ */
+.view{display:none;position:relative;z-index:1}
+.view.on{display:block;animation:viewIn .35s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ============ HERO ============ */
+.hero{padding:88px 0 72px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--cyan-dim);border:1px solid rgba(0,195,255,.25);color:var(--cyan);
+  font-family:var(--mono);font-size:11.5px;font-weight:500;padding:6px 14px;border-radius:100px;margin-bottom:26px;
+}
+.badge-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,153,.5)}50%{box-shadow:0 0 0 5px rgba(0,255,153,0)}}
+.hero h1{
+  font-family:var(--display);font-size:clamp(38px,5.2vw,60px);font-weight:700;
+  line-height:1.06;letter-spacing:-1.5px;margin-bottom:20px;
+}
+.hero h1 .hl{
+  background:linear-gradient(100deg,var(--cyan) 10%,var(--green) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.sub{color:var(--muted);font-size:17px;max-width:440px;margin-bottom:32px;line-height:1.65}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+.btn{
+  padding:13px 26px;border-radius:10px;font-weight:600;font-size:14.5px;cursor:pointer;
+  border:none;transition:transform .15s,box-shadow .2s,border-color .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary{background:var(--cyan);color:#000}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(0,195,255,.45)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border-hi)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap}
+.hstat .n{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.5px}
+.hstat .n em{font-style:normal;color:var(--green)}
+.hstat .l{font-size:12px;color:var(--dim);margin-top:2px;font-family:var(--mono)}
+
+/* hero editor — the signature */
+.hero-editor{
+  border:1px solid var(--border-hi);border-radius:var(--r-lg);overflow:hidden;
+  background:#0c0c11;box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 0 1px rgba(0,195,255,.06),0 0 60px rgba(0,195,255,.07);
+  transform:perspective(1400px) rotateY(-4deg) rotateX(1.5deg);
+  transition:transform .5s ease;
+}
+.hero-editor:hover{transform:perspective(1400px) rotateY(0) rotateX(0)}
+.he-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 16px;background:#101017;border-bottom:1px solid var(--border);
+}
+.he-dots{display:flex;gap:7px}
+.he-dot{width:11px;height:11px;border-radius:50%}
+.he-file{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.he-live{
+  font-family:var(--mono);font-size:10px;color:var(--green);display:flex;align-items:center;gap:6px;
+}
+.he-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.he-body{display:grid;grid-template-columns:1.15fr 1fr;height:300px}
+.he-code{
+  background:#0c0c11;color:#dfe2ee;border:none;outline:none;resize:none;
+  font-family:var(--mono);font-size:12px;line-height:1.75;padding:16px;
+  border-right:1px solid var(--border);tab-size:2;white-space:pre;
+}
+.he-preview{border:none;width:100%;height:100%;background:#fff}
+.he-hint{
+  padding:9px 16px;background:#101017;border-top:1px solid var(--border);
+  font-family:var(--mono);font-size:11px;color:var(--cyan);
+}
+
+/* ============ MARQUEE ============ */
+.strip{
+  background:var(--surface);border-block:1px solid var(--border);
+  padding:14px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:1;
+}
+.strip-inner{display:inline-flex;gap:56px;animation:marquee 26s linear infinite}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.strip-item{font-family:var(--mono);font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:9px}
+.strip-item b{color:var(--text);font-weight:500}
+
+/* ============ SECTIONS ============ */
+.section{padding:84px 0}
+.section.alt{background:var(--surface);border-block:1px solid var(--border)}
+.sec-head{text-align:center;margin-bottom:52px}
+.sec-tag{
+  font-family:var(--mono);font-size:11px;font-weight:500;text-transform:uppercase;
+  letter-spacing:2.5px;color:var(--cyan);margin-bottom:14px;
+}
+.sec-head h2{font-family:var(--display);font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.8px}
+.sec-head p{color:var(--muted);font-size:15.5px;margin-top:10px}
+
+/* ============ COURSE CARDS ============ */
+.filters{display:flex;gap:8px;justify-content:center;margin-bottom:36px;flex-wrap:wrap}
+.filter{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:7px 16px;border-radius:100px;font-size:13px;cursor:pointer;transition:all .2s;
+}
+.filter:hover,.filter.active{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.ccard{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer;
+  display:flex;flex-direction:column;
+}
+.ccard:hover{transform:translateY(-5px);border-color:rgba(0,195,255,.35);box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.ccard-thumb{height:148px;display:grid;place-items:center;font-size:46px;position:relative;overflow:hidden}
+.ccard-thumb::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.ccard-thumb .emoji{position:relative;z-index:1;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5));transition:transform .3s}
+.ccard:hover .ccard-thumb .emoji{transform:scale(1.12) rotate(-4deg)}
+.ccard-live{
+  position:absolute;top:12px;right:12px;z-index:2;font-family:var(--mono);font-size:10px;
+  font-weight:700;padding:4px 10px;border-radius:100px;letter-spacing:.5px;
+}
+.ccard-live.playable{background:var(--green);color:#000}
+.ccard-live.soon{background:rgba(0,0,0,.55);color:var(--orange);border:1px solid rgba(255,160,64,.4)}
+.ccard-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.ccard-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10.5px;font-weight:500;padding:4px 9px;border-radius:5px}
+.tag-cyan{background:var(--cyan-dim);color:var(--cyan)}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-purple{background:var(--purple-dim);color:var(--purple)}
+.tag-orange{background:var(--orange-dim);color:var(--orange)}
+.ccard h3{font-family:var(--display);font-size:17.5px;font-weight:600;margin-bottom:7px;letter-spacing:-.3px}
+.ccard-desc{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:16px;flex:1}
+.ccard-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:12px;color:var(--dim)}
+.stars{color:#ffd700;font-size:11px;letter-spacing:1px}
+.ccard-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:16px}
+.price{font-family:var(--display);font-size:24px;font-weight:700;color:var(--green)}
+.price-old{font-size:13px;color:var(--dim);text-decoration:line-through;margin-left:7px}
+.enroll-btn{
+  background:var(--cyan);color:#000;border:none;padding:9px 18px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .15s;
+}
+.enroll-btn:hover{transform:translateY(-1px)}
+.enroll-btn.ghosted{background:transparent;color:var(--orange);border:1px solid rgba(255,160,64,.4)}
+.ccard-progress{height:3px;background:var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.ccard-progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:2px}
+
+/* ============ FEATURES ============ */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.feat{
+  padding:26px 24px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--border);
+  transition:border-color .25s,transform .25s;position:relative;overflow:hidden;
+}
+.feat:hover{transform:translateY(-3px);border-color:var(--border-hi)}
+.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--cyan));opacity:0;transition:opacity .25s}
+.feat:hover::before{opacity:1}
+.feat-icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:21px;margin-bottom:16px}
+.feat h4{font-family:var(--display);font-size:15.5px;font-weight:600;margin-bottom:7px}
+.feat p{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* ============ TESTIMONIALS ============ */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.testi{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:24px;
+  position:relative;transition:border-color .25s;
+}
+.testi:hover{border-color:var(--border-hi)}
+.testi-mark{font-family:var(--display);font-size:42px;line-height:1;color:var(--cyan);opacity:.35;margin-bottom:8px}
+.testi-quote{font-size:14px;color:#c3c6d4;line-height:1.7;margin-bottom:20px}
+.testi-author{display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;font-family:var(--mono)}
+.testi-name{font-size:13.5px;font-weight:600}
+.testi-role{font-size:11.5px;color:var(--dim);font-family:var(--mono);margin-top:2px}
+
+/* ============ CTA ============ */
+.cta-box{
+  text-align:center;border:1px solid var(--border-hi);border-radius:20px;padding:64px 32px;
+  background:
+    radial-gradient(ellipse 70% 100% at 50% 0%,rgba(0,195,255,.1),transparent 65%),
+    var(--card);
+  position:relative;overflow:hidden;
+}
+.cta-box::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,195,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,195,255,.03) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse 60% 80% at 50% 0%,#000,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 60% 80% at 50% 0%,#000,transparent 80%);
+}
+.cta-box h2{font-family:var(--display);font-size:clamp(26px,3.2vw,36px);font-weight:700;letter-spacing:-.7px;margin-bottom:12px;position:relative;z-index:1}
+.cta-box p{color:var(--muted);margin-bottom:30px;position:relative;z-index:1}
+.cta-box .hero-btns{justify-content:center;margin-bottom:0;position:relative;z-index:1}
+
+/* ============ FOOTER ============ */
+.footer{
+  background:var(--surface);border-top:1px solid var(--border);padding:40px 0;position:relative;z-index:1;
+}
+.footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+.footer-links{display:flex;gap:22px}
+.footer-links a{font-size:13px;color:var(--muted);transition:color .2s}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:12px;color:var(--dim);font-family:var(--mono)}
+
+/* ============ PLAYER ============ */
+.player-shell{max-width:1180px;margin:32px auto 64px;padding:0 24px}
+.player-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.player-back{
+  background:none;border:1px solid var(--border);color:var(--muted);padding:8px 16px;
+  border-radius:8px;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;
+}
+.player-back:hover{border-color:var(--cyan);color:var(--cyan)}
+.player-course-title{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.3px}
+.player-course-sub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.course-switch{display:flex;gap:6px;flex-wrap:wrap}
+.cswitch{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:7px 14px;border-radius:8px;font-size:12.5px;cursor:pointer;transition:all .2s;
+}
+.cswitch:hover{color:var(--text)}
+.cswitch.active{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)}
+
+.player{
+  display:grid;grid-template-columns:260px 1fr;border:1px solid var(--border);
+  border-radius:var(--r-lg);overflow:hidden;background:var(--bg);min-height:580px;
+  box-shadow:0 24px 80px rgba(0,0,0,.45);
+}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:18px 0}
+.sidebar-label{
+  font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:2px;
+  color:var(--dim);padding:6px 18px 8px;text-transform:uppercase;
+}
+.lesson-item{
+  display:flex;align-items:center;gap:11px;padding:11px 18px;cursor:pointer;
+  transition:background .15s;font-size:13px;color:var(--muted);border:none;background:none;width:100%;text-align:left;
+}
+.lesson-item:hover{background:rgba(255,255,255,.04)}
+.lesson-item.active{background:var(--cyan-dim);color:var(--text);box-shadow:inset 2px 0 0 var(--cyan)}
+.lesson-num{
+  width:22px;height:22px;border-radius:50%;border:1px solid var(--border-hi);
+  display:grid;place-items:center;font-size:10px;flex-shrink:0;font-family:var(--mono);
+}
+.lesson-item.active .lesson-num{background:var(--cyan);border-color:var(--cyan);color:#000;font-weight:700}
+.lesson-item.done .lesson-num{background:var(--green);border-color:var(--green);color:#000;font-weight:700}
+.sidebar-progress{padding:18px;border-top:1px solid var(--border);margin-top:12px}
+.sidebar-progress .pl{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between}
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.pbar div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:3px;transition:width .45s ease}
+
+.pmain{display:flex;flex-direction:column;min-width:0}
+.lesson-header{padding:24px 26px 18px}
+.lesson-tag{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.lesson-title-big{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:8px}
+.lesson-desc{font-size:13.5px;color:var(--muted);line-height:1.65;max-width:640px}
+
+.editor-wrap{margin:0 26px;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border)}
+.editor-bar{
+  background:#0c0c11;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.editor-bar-left{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.dot{width:9px;height:9px;border-radius:50%}
+.run-btn{
+  background:var(--green);color:#000;border:none;padding:6px 16px;border-radius:6px;
+  font-size:12px;font-weight:700;cursor:pointer;font-family:var(--mono);transition:transform .15s,box-shadow .2s;
+}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,255,153,.35)}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;height:250px}
+textarea.code{
+  background:#0c0c11;color:#dfe2ee;border:none;outline:none;padding:14px;
+  font-family:var(--mono);font-size:12px;line-height:1.75;resize:none;tab-size:2;
+  border-right:1px solid var(--border);white-space:pre;
+}
+iframe.preview{border:none;background:#fff;width:100%;height:100%}
+.hint{
+  background:#0c0c11;border-top:1px solid var(--border);padding:8px 16px;
+  font-family:var(--mono);font-size:11px;color:var(--cyan);
+}
+
+.quiz-wrap{margin:0 26px;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md)}
+.quiz-q{font-size:15px;font-weight:600;margin-bottom:16px;line-height:1.5;font-family:var(--display)}
+.quiz-prog{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase}
+.quiz-opts{display:flex;flex-direction:column;gap:9px}
+.qopt{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 16px;
+  font-size:13.5px;cursor:pointer;transition:.15s;text-align:left;color:var(--text);font-family:var(--body);
+}
+.qopt:hover:not(:disabled){border-color:var(--cyan);background:rgba(0,195,255,.05);transform:translateX(3px)}
+.qopt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+.qopt.wrong{border-color:var(--red);background:rgba(255,68,102,.08);color:var(--red)}
+.quiz-feedback{margin-top:14px;font-size:13.5px;min-height:20px;font-weight:500}
+.quiz-next{
+  margin-top:14px;background:var(--cyan);color:#000;border:none;padding:10px 22px;
+  border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:none;
+}
+.quiz-done{text-align:center;padding:32px 16px}
+.quiz-done .big{font-size:40px;margin-bottom:10px}
+.quiz-done .t{font-family:var(--display);font-size:19px;font-weight:700;color:var(--green)}
+.quiz-done .s{font-size:13px;color:var(--muted);margin-top:8px}
+
+.lesson-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-top:1px solid var(--border);margin-top:auto;gap:14px}
+.nav-btn{
+  background:transparent;border:1px solid var(--border);color:var(--text);padding:10px 20px;
+  border-radius:9px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap;font-weight:500;
+}
+.nav-btn:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+.nav-btn.primary{background:var(--cyan);color:#000;border-color:var(--cyan);font-weight:700}
+.nav-btn.primary:hover{box-shadow:0 4px 18px rgba(0,195,255,.4);color:#000}
+.nav-btn:disabled{opacity:.3;cursor:default}
+
+.demo-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;margin:0 26px}
+.demo-card h4{
+  font-family:var(--mono);font-size:11px;font-weight:500;color:var(--dim);
+  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;
+}
+.swatch-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.swatch{
+  padding:11px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;
+  border:2px solid transparent;transition:transform .15s;
+}
+.swatch:hover{transform:translateY(-2px)}
+.demo-result{
+  font-size:13px;color:var(--muted);padding:12px 16px;background:var(--surface);
+  border-radius:9px;border:1px solid var(--border);line-height:1.6;
+}
+.type-sample{padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s;color:var(--text)}
+.type-sample:hover{color:var(--cyan);padding-left:6px}
+.sp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.sp-box{
+  background:var(--surface);border-radius:6px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:11px;color:var(--dim);cursor:pointer;transition:.15s;
+  border:1px solid var(--border);
+}
+.sp-box:hover{border-color:var(--purple);color:var(--purple);transform:translateY(-2px)}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translate(-50%,80px);z-index:200;
+  background:var(--card-hi);border:1px solid var(--border-hi);color:var(--text);
+  padding:13px 22px;border-radius:12px;font-size:13.5px;font-weight:500;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s;
+  display:flex;align-items:center;gap:10px;max-width:90vw;
+}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast .ic{color:var(--green)}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:920px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero{padding:56px 0 56px}
+  .hero-editor{transform:none}
+  .nav-links{display:none}
+  .nav-burger{display:block}
+  .nav.open .nav-links{
+    display:flex;position:absolute;top:var(--nav-h);left:0;right:0;flex-direction:column;
+    background:rgba(10,10,13,.97);border-bottom:1px solid var(--border);padding:12px 24px 18px;gap:6px;
+  }
+  .player{grid-template-columns:1fr}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:10px}
+  .sidebar-label,.sidebar-progress{display:none}
+  .lesson-item{white-space:nowrap;width:auto;border-radius:8px}
+  .lesson-item.active{box-shadow:inset 0 0 0 1px var(--cyan)}
+  .editor-grid{grid-template-columns:1fr;height:auto}
+  textarea.code{height:200px;border-right:none;border-bottom:1px solid var(--border)}
+  iframe.preview{height:220px}
+  .he-body{grid-template-columns:1fr;height:auto}
+  .he-code{height:170px;border-right:none;border-bottom:1px solid var(--border)}
+  .he-preview{height:180px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+/* ============ AUTH ============ */
+.auth-btn{
+  background:transparent;border:1px solid var(--border-hi);color:var(--text);
+  padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;gap:8px;transition:border-color .2s,color .2s;
+}
+.auth-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.user-pill{
+  display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);
+  padding:6px 8px 6px 6px;border-radius:100px;cursor:pointer;transition:border-color .2s;
+}
+.user-pill:hover{border-color:var(--border-hi)}
+.user-pill .ua{
+  width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;color:#000;
+}
+.user-pill .un{font-size:13px;color:var(--text);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-pill .uc{color:var(--dim);font-size:10px}
+
+.modal-backdrop{
+  position:fixed;inset:0;z-index:300;background:rgba(5,5,8,.7);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;
+  transition:opacity .25s;padding:20px;
+}
+.modal-backdrop.on{opacity:1;pointer-events:auto}
+.modal{
+  background:var(--card);border:1px solid var(--border-hi);border-radius:var(--r-lg);
+  width:100%;max-width:380px;padding:32px;position:relative;
+  transform:translateY(16px) scale(.98);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);
+  box-shadow:0 30px 90px rgba(0,0,0,.6);
+}
+.modal-backdrop.on .modal{transform:none}
+.modal-close{
+  position:absolute;top:16px;right:16px;background:none;border:none;color:var(--dim);
+  font-size:20px;cursor:pointer;width:30px;height:30px;border-radius:8px;transition:all .2s;
+}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.modal h2{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.modal .modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-family:var(--mono)}
+.field input{
+  width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:11px 14px;border-radius:9px;font-size:14px;font-family:var(--body);transition:border-color .2s;
+}
+.field input:focus{border-color:var(--cyan)}
+.modal-submit{
+  width:100%;background:var(--cyan);color:#000;border:none;padding:12px;border-radius:9px;
+  font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;transition:transform .15s,box-shadow .2s;
+}
+.modal-submit:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,195,255,.35)}
+.modal-submit:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
+.modal-switch{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
+.modal-switch a{color:var(--cyan);cursor:pointer;font-weight:500}
+.modal-msg{
+  font-size:12.5px;padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none;line-height:1.5;
+}
+.modal-msg.show{display:block}
+.modal-msg.err{background:rgba(255,68,102,.08);border:1px solid rgba(255,68,102,.25);color:var(--red)}
+.modal-msg.ok{background:var(--green-dim);border:1px solid rgba(0,255,153,.25);color:var(--green)}
+
+.gate{
+  text-align:center;padding:80px 32px;border:1px solid var(--border);border-radius:var(--r-lg);
+  background:var(--card);max-width:480px;margin:64px auto;
+}
+.gate .gi{font-size:40px;margin-bottom:16px}
+.gate h3{font-family:var(--display);font-size:21px;font-weight:700;margin-bottom:8px}
+.gate p{color:var(--muted);font-size:14px;margin-bottom:24px}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+
+<nav class="nav" id="nav">
+  <div class="logo" onclick="go('home')"><span class="logo-mark">&gt;_</span>Zotix<b>&nbsp;Academy</b></div>
+  <div class="nav-links">
+    <button class="nav-link active" data-nav="home" onclick="go('home')">Home</button>
+    <button class="nav-link" data-nav="courses" onclick="go('courses')">Courses</button>
+    <button class="nav-link" onclick="go('home','features')">Why Zotix</button>
+    <button class="nav-link" onclick="go('home','testimonials')">Students</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div id="authSlot"></div>
+    <button class="nav-cta" onclick="go('courses')">Start learning</button>
+    <button class="nav-burger" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- ================= HOME ================= -->
+<div class="view on" id="view-home">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="badge"><span class="badge-dot"></span>NEW COURSES JUST DROPPED</div>
+        <h1>Learn coding.<br>Build <span class="hl">real things.</span></h1>
+        <p class="sub">Games, websites, AI tools — no boring lectures. Every lesson ends with something you actually built and can show off.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="go('courses')">Explore courses</button>
+          <button class="btn btn-ghost" onclick="openCourse('html-basics')">▶&nbsp; Try a free lesson</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="n">4,800<em>+</em></div><div class="l">students</div></div>
+          <div class="hstat"><div class="n">4.9<em>★</em></div><div class="l">avg rating</div></div>
+          <div class="hstat"><div class="n">100<em>%</em></div><div class="l">project-based</div></div>
+        </div>
+      </div>
+      <div class="hero-editor">
+        <div class="he-bar">
+          <div class="he-dots">
+            <span class="he-dot" style="background:#ff5f57"></span>
+            <span class="he-dot" style="background:#febc2e"></span>
+            <span class="he-dot" style="background:#28c840"></span>
+          </div>
+          <div class="he-file">lesson-zero.html</div>
+          <div class="he-live">LIVE</div>
+        </div>
+        <div class="he-body">
+          <textarea class="he-code" id="heroCode" spellcheck="false" aria-label="Live code editor"></textarea>
+          <iframe class="he-preview" id="heroPreview" title="Live preview"></iframe>
+        </div>
+        <div class="he-hint" id="heroHint">// initializing…</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-inner" id="stripInner"></div>
+  </div>
+
+  <section class="section" id="home-courses">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-tag">Courses</div>
+        <h2>Pick a track. Ship something real.</h2>
+        <p>Every course is $20. Pay once, own it forever.</p>
+      </div>
+      <div class="course-grid" id="homeGrid"></div>
+      <div style="text-align:center;margin-top:36px">
+        <button class="btn btn-ghost" onclick="go('courses')">See all courses →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-tag">Why Zotix</div>
+        <h2>Built different</h2>
+        <p>Learning that actually sticks.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat reveal" style="--accent:var(--cyan)">
+          <div class="feat-icon" style="background:var(--cyan-dim)">🚀</div>
+          <h4>Project-first</h4>
+          <p>Every lesson ends with something you built — not a quiz you forgot.</p>
+        </div>
+        <div class="feat reveal" style="--accent:var(--green)">
+          <div class="feat-icon" style="background:var(--green-dim)">⚡</div>
+          <h4>No fluff</h4>
+          <p>Dense, practical content. No 10-hour intro videos that say nothing.</p>
+        </div>
+        <div class="feat reveal" style="--accent:var(--purple)">
+          <div class="feat-icon" style="background:var(--purple-dim)">💬</div>
+          <h4>Community</h4>
+          <p>Discord + feedback from real people who are building alongside you.</p>
+        </div>
+        <div class="feat reveal" style="--accent:var(--orange)">
+          <div class="feat-icon" style="background:var(--orange-dim)">🎯</div>
+          <h4>Lifetime access</h4>
+          <p>Pay once, own it forever — including all future updates to the course.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="testimonials">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-tag">Students</div>
+        <h2>What people are saying</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi reveal">
+          <div class="testi-mark">“</div>
+          <div class="testi-quote">I tried three other platforms before Zotix. This is the only one where I actually finished a course and had something to show for it.</div>
+          <div class="testi-author">
+            <div class="avatar" style="background:var(--cyan-dim);color:var(--cyan)">JM</div>
+            <div><div class="testi-name">Jordan M.</div><div class="testi-role">HTML Basics graduate</div></div>
+          </div>
+        </div>
+        <div class="testi reveal">
+          <div class="testi-mark">“</div>
+          <div class="testi-quote">Built and published my first website in 3 weeks. My friends use it every day. That's the best proof this course works.</div>
+          <div class="testi-author">
+            <div class="avatar" style="background:var(--purple-dim);color:var(--purple)">AK</div>
+            <div><div class="testi-name">Alex K.</div><div class="testi-role">Web Dev graduate</div></div>
+          </div>
+        </div>
+        <div class="testi reveal">
+          <div class="testi-mark">“</div>
+          <div class="testi-quote">The design course is insane value. I redesigned my whole portfolio by lesson 3. Super practical — exactly what I needed.</div>
+          <div class="testi-author">
+            <div class="avatar" style="background:var(--green-dim);color:var(--green)">SR</div>
+            <div><div class="testi-name">Sasha R.</div><div class="testi-role">UI/UX Design graduate</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <h2>Ready to start building?</h2>
+        <p>Join 4,800+ students. All courses are $20 — no subscriptions, no upsells.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="go('courses')">Browse all courses</button>
+          <button class="btn btn-ghost" onclick="toast('Discord invite coming soon — drop your handle on the contact page!')">Join the Discord</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= COURSES ================= -->
+<div class="view" id="view-courses">
+  <section class="section" style="padding-top:64px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Catalog</div>
+        <h2>All courses</h2>
+        <p>Three live now, three dropping soon. All $20, lifetime access.</p>
+      </div>
+      <div class="filters" id="catalogFilters"></div>
+      <div class="course-grid" id="catalogGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PLAYER ================= -->
+<div class="view" id="view-player">
+  <div class="player-shell">
+    <div class="player-top">
+      <button class="player-back" onclick="go('courses')">← All courses</button>
+      <div style="text-align:center">
+        <div class="player-course-title" id="playerTitle"></div>
+        <div class="player-course-sub" id="playerSub"></div>
+      </div>
+      <div class="course-switch" id="courseSwitch"></div>
+    </div>
+    <div class="player">
+      <div class="sidebar" id="sidebar"></div>
+      <div class="pmain" id="pmain"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="logo" style="font-size:16px"><span class="logo-mark" style="width:24px;height:24px;font-size:12px">&gt;_</span>Zotix<b>&nbsp;Academy</b></div>
+    <div class="footer-links">
+      <a href="#" onclick="toast('Privacy page coming soon');return false">Privacy</a>
+      <a href="#" onclick="toast('Terms page coming soon');return false">Terms</a>
+      <a href="#" onclick="toast('Contact page coming soon');return false">Contact</a>
+      <a href="#" onclick="toast('Discord invite coming soon');return false">Discord</a>
+    </div>
+    <div class="footer-copy">© 2026 Zotix Academy · learn. build. create.</div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="authBackdrop" onclick="if(event.target===this) closeAuth()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuth()" aria-label="Close">×</button>
+    <h2 id="authTitle">Welcome back</h2>
+    <div class="modal-sub" id="authSub">Log in to track your progress.</div>
+    <div class="modal-msg" id="authMsg"></div>
+    <form id="authForm" onsubmit="return handleAuthSubmit(event)">
+      <div class="field" id="nameField" style="display:none">
+        <label>Display name</label>
+        <input type="text" id="authName" autocomplete="name" placeholder="What should we call you?">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="authEmail" autocomplete="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="authPassword" autocomplete="current-password" required placeholder="••••••••" minlength="6">
+      </div>
+      <button type="submit" class="modal-submit" id="authSubmitBtn">Log in</button>
+    </form>
+    <div class="modal-switch" id="authSwitch">New here? <a onclick="setAuthMode('signup')">Create an account</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ic">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ================= SUPABASE CONFIG ================= */
+// 1. Create a project at https://supabase.com
+// 2. Project Settings → API → copy the URL and the "anon public" key below
+// 3. In SQL Editor, run the schema in supabase-schema.sql (provided alongside this file)
+// 4. Auth → Providers → Email: enable "Confirm email" if you want signup verification emails
+const SUPABASE_URL = 'https://xdjhkszdxrpnfrbcwgby.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkamhrc3pkeHJwbmZyYmN3Z2J5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyMTU1NzEsImV4cCI6MjA5Njc5MTU3MX0.Oo6dtSB5CDiroOp7NGdRMXe2RCoI07spU6VtRp54WyM';
+
+const supaReady = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 10 && !SUPABASE_ANON_KEY.startsWith('YOUR_') && window.supabase;
+const sb = supaReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let currentUser = null; // { id, email, name }
+
+/* ================= DATA ================= */
+const CATALOG = [
+  {
+    id:'html-basics', emoji:'🟦', title:'HTML Basics', live:true,
+    grad:'linear-gradient(135deg,#0a1a2e,#0d2a3a)',
+    tags:[['Beginner','tag-cyan'],['HTML','tag-green']], cat:'Web',
+    desc:'Tags, colors, buttons that do stuff — write real code in the browser from minute one.',
+    rating:'4.9', reviews:312, lessons:4
+  },
+  {
+    id:'web-dev', emoji:'🌐', title:'Web Dev Fundamentals', live:true,
+    grad:'linear-gradient(135deg,#0a2a1a,#0d3a26)',
+    tags:[['Beginner','tag-cyan'],['CSS · JS','tag-green']], cat:'Web',
+    desc:'Flexbox, real navbars, dark mode toggles — the building blocks of every modern site.',
+    rating:'4.8', reviews:204, lessons:4
+  },
+  {
+    id:'uiux', emoji:'🎨', title:'UI/UX Design', live:true,
+    grad:'linear-gradient(135deg,#1a0d2e,#2a153a)',
+    tags:[['Beginner','tag-purple'],['Design','tag-purple']], cat:'Design',
+    desc:'Color, contrast, typography, spacing — interactive demos that train your design eye.',
+    rating:'5.0', reviews:91, lessons:4
+  },
+  {
+    id:'python', emoji:'🐍', title:'Python Basics', live:false,
+    grad:'linear-gradient(135deg,#0d1b2a,#1a3a2a)',
+    tags:[['Beginner','tag-cyan'],['Python','tag-green']], cat:'Python',
+    desc:'Variables, loops, functions — then build your first real Python projects from scratch.',
+    rating:'—', reviews:0, lessons:18
+  },
+  {
+    id:'uefn', emoji:'🗺️', title:'UEFN Creator Bootcamp', live:false,
+    grad:'linear-gradient(135deg,#1a1000,#2a1a00)',
+    tags:[['Intermediate','tag-orange'],['UEFN','tag-green']], cat:'Game Dev',
+    desc:'Build Fortnite experiences, game systems and publish your own maps to real players.',
+    rating:'—', reviews:0, lessons:26
+  },
+  {
+    id:'ai-apis', emoji:'🤖', title:'Build with AI APIs', live:false,
+    grad:'linear-gradient(135deg,#0a1a2a,#0a2a1a)',
+    tags:[['Intermediate','tag-orange'],['AI','tag-cyan']], cat:'AI',
+    desc:'Use real AI APIs to build chatbots, image tools, and smart apps — no PhD needed.',
+    rating:'—', reviews:0, lessons:20
+  },
+];
+
+const COURSES = {
+  'html-basics': {
+    title:'HTML Basics', sub:'4 lessons · interactive',
+    lessons:[
+      {
+        title:'Your first HTML tag', tag:'HTML Basics · Lesson 1',
+        desc:'Every webpage is built from tags. A tag wraps content and tells the browser what it means. Edit the code and hit Run — the preview updates instantly.',
+        type:'editor', hint:'Try changing "Hello World" to your own name!',
+        code:`<style>
+  body { background:#111; display:flex;
+    justify-content:center; align-items:center;
+    height:100vh; margin:0; font-family:sans-serif; }
+  h1 { color:#00c3ff; font-size:40px; }
+  p  { color:#aaa; }
+<\/style>
+
+<h1>Hello World!</h1>
+<p>I made this with HTML.</p>`
+      },
+      {
+        title:'Colors and backgrounds', tag:'HTML Basics · Lesson 2',
+        desc:'CSS controls how things look — color, size, background. Hex codes like #ff4dff describe exact colors.',
+        type:'editor', hint:'Change the background hex code to anything you want.',
+        code:`<style>
+  body { margin:0; font-family:sans-serif; }
+  .box {
+    width:200px; height:200px;
+    background:#ff4dff;
+    border-radius:16px;
+    display:flex; align-items:center;
+    justify-content:center; margin:40px auto;
+    color:white; font-size:18px;
+    font-weight:bold;
+  }
+<\/style>
+<div class="box">I'm a box!</div>`
+      },
+      {
+        title:'Buttons that do stuff', tag:'HTML Basics · Lesson 3',
+        desc:'Buttons come alive with JavaScript. The onclick attribute runs code when a user clicks.',
+        type:'editor', hint:'Add more messages to the array!',
+        code:`<style>
+  body{background:#111;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    height:100vh;margin:0;font-family:sans-serif;gap:16px;}
+  button{padding:14px 32px;font-size:18px;border:none;
+    border-radius:10px;background:#00c3ff;color:#000;
+    font-weight:bold;cursor:pointer;}
+  #msg{color:white;font-size:20px;min-height:30px;}
+<\/style>
+<button onclick="go()">Click me!</button>
+<div id="msg"></div>
+<script>
+  const msgs=['Nice!','Again!','Keep going!','You got it!'];
+  let i=0;
+  function go(){
+    document.getElementById('msg').textContent=msgs[i%msgs.length];
+    i++;
+  }
+<\/script>`
+      },
+      {
+        title:'Quiz — HTML basics', tag:'HTML Basics · Lesson 4',
+        desc:'Check what you know before moving on. Pick the best answer for each question.',
+        type:'quiz',
+        questions:[
+          {q:'What does HTML stand for?',opts:['How To Make Links','HyperText Markup Language','Hyper Transfer Markup Logic','None of these'],correct:1},
+          {q:'Which tag makes a big heading?',opts:['&lt;head&gt;','&lt;title&gt;','&lt;h1&gt;','&lt;big&gt;'],correct:2},
+          {q:'Where does CSS go to style a page?',opts:['Inside a &lt;p&gt; tag','Inside a &lt;style&gt; tag','In the URL bar','In a .txt file'],correct:1},
+        ]
+      }
+    ]
+  },
+  'web-dev': {
+    title:'Web Dev Fundamentals', sub:'4 lessons · interactive',
+    lessons:[
+      {
+        title:'Flexbox layout', tag:'Web Dev · Lesson 1',
+        desc:'Flexbox is how you line things up on a page — sidebars, navbars, cards. One line of CSS makes a huge difference.',
+        type:'editor', hint:'Try changing justify-content to flex-start or flex-end.',
+        code:`<style>
+  body{margin:0;background:#111;font-family:sans-serif;
+    height:100vh;display:flex;align-items:center;
+    justify-content:center;}
+  .row{display:flex;gap:12px;justify-content:center;
+    align-items:center;flex-wrap:wrap;}
+  .card{background:#1a1a2e;border:1px solid #333;
+    border-radius:12px;padding:24px 20px;color:white;
+    text-align:center;width:100px;}
+  .card span{font-size:28px}
+  .card p{font-size:12px;color:#aaa;margin-top:6px}
+<\/style>
+<div class="row">
+  <div class="card"><span>🐍</span><p>Python</p></div>
+  <div class="card"><span>🌐</span><p>HTML</p></div>
+  <div class="card"><span>🎮</span><p>Games</p></div>
+  <div class="card"><span>🤖</span><p>AI</p></div>
+</div>`
+      },
+      {
+        title:'A real navbar', tag:'Web Dev · Lesson 2',
+        desc:'Every website has a navigation bar. Build one with a logo, links, and a button — all with flexbox.',
+        type:'editor', hint:'Add an active style to one of the links.',
+        code:`<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0d0d0f;font-family:sans-serif;}
+  nav{background:#141416;border-bottom:1px solid #2a2a35;
+    padding:0 24px;display:flex;align-items:center;
+    justify-content:space-between;height:56px;}
+  .logo{color:#00c3ff;font-weight:700;font-size:18px}
+  .links{display:flex;gap:20px}
+  .links a{color:#888;text-decoration:none;font-size:14px}
+  .links a:hover{color:white}
+  .btn{background:#00c3ff;color:#000;border:none;
+    padding:8px 16px;border-radius:6px;font-weight:700;
+    font-size:13px;cursor:pointer}
+  .hero{padding:80px 24px;text-align:center;color:white}
+  h1{font-size:36px;font-weight:700}
+  p{color:#888;margin-top:12px}
+<\/style>
+<nav>
+  <div class="logo">MySite</div>
+  <div class="links">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="#">Projects</a>
+  </div>
+  <button class="btn">Contact</button>
+</nav>
+<div class="hero">
+  <h1>Welcome to my site</h1>
+  <p>Built from scratch with HTML and CSS.</p>
+</div>`
+      },
+      {
+        title:'Dark mode toggle', tag:'Web Dev · Lesson 3',
+        desc:'Users love dark mode. You can build a toggle in under 20 lines of JavaScript using a class switch on the body.',
+        type:'editor', hint:'Try adding more elements that change with the theme.',
+        code:`<style>
+  *{margin:0;padding:0;box-sizing:border-box;transition:.3s}
+  body{font-family:sans-serif;background:#fff;color:#111;
+    min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:20px;}
+  body.dark{background:#0d0d0f;color:#e8e8f0}
+  .card{background:#f5f5f5;border-radius:12px;padding:24px 32px;
+    text-align:center;width:260px;}
+  body.dark .card{background:#1a1a1f}
+  button{padding:10px 24px;border-radius:8px;border:none;
+    font-weight:700;cursor:pointer;font-size:14px;
+    background:#00c3ff;color:#000;}
+  h2{margin-bottom:8px}p{font-size:13px;opacity:.6}
+<\/style>
+<div class="card">
+  <h2>Hello!</h2>
+  <p>Try toggling the theme</p>
+</div>
+<button onclick="document.body.classList.toggle('dark')">
+  Toggle Dark Mode
+</button>`
+      },
+      {
+        title:'Quiz — web dev', tag:'Web Dev · Lesson 4',
+        desc:'Quick check on what you built. No tricks — just what we covered.',
+        type:'quiz',
+        questions:[
+          {q:'What CSS property lays items out in a row?',opts:['display: block','display: flex','float: left','align: row'],correct:1},
+          {q:'What does onclick do?',opts:['Styles an element','Runs JS when clicked','Links to another page','Changes the color'],correct:1},
+          {q:'How do you toggle a CSS class with JavaScript?',opts:['element.style.class','element.classList.toggle()','element.addStyle()','document.toggle()'],correct:1},
+        ]
+      }
+    ]
+  },
+  'uiux': {
+    title:'UI/UX Design', sub:'4 lessons · interactive',
+    lessons:[
+      {
+        title:'Color and contrast', tag:'UI/UX Design · Lesson 1',
+        desc:'Good design starts with color. But color isn\u2019t just pretty — it has to be readable. Click the swatches to see real WCAG contrast scores.',
+        type:'uiux', demoType:'color'
+      },
+      {
+        title:'Typography that works', tag:'UI/UX Design · Lesson 2',
+        desc:'Font size, weight, and spacing are what make text readable. Click each style to see the rule behind it.',
+        type:'uiux', demoType:'type'
+      },
+      {
+        title:'Spacing and layout', tag:'UI/UX Design · Lesson 3',
+        desc:'Whitespace isn\u2019t empty — it\u2019s what makes a UI feel clean. The 4px grid keeps everything aligned.',
+        type:'uiux', demoType:'spacing'
+      },
+      {
+        title:'Quiz — UI/UX', tag:'UI/UX Design · Lesson 4',
+        desc:'Design thinking quiz. Some of these might surprise you.',
+        type:'quiz',
+        questions:[
+          {q:'What\u2019s the minimum contrast ratio for readable body text (WCAG AA)?',opts:['2:1','3:1','4.5:1','7:1'],correct:2},
+          {q:'What does "whitespace" refer to in design?',opts:['Only white colored areas','Empty space between elements','The background color','Margins only'],correct:1},
+          {q:'Which font size is generally recommended for body text on screen?',opts:['8–10px','12–13px','15–18px','24px+'],correct:2},
+        ]
+      }
+    ]
+  }
+};
+
+/* ================= PROGRESS ================= */
+let memStore = {};
+function loadLocalProgress(){
+  try{ return JSON.parse(localStorage.getItem('zotix-progress')||'{}'); }
+  catch(e){ return memStore; }
+}
+function saveLocalProgress(p){
+  try{ localStorage.setItem('zotix-progress',JSON.stringify(p)); }
+  catch(e){ memStore = p; }
+}
+let progress = loadLocalProgress(); // { courseId: [doneLessonIdx,...] }
+
+function isDone(cid,i){ return (progress[cid]||[]).includes(i); }
+
+function markDone(cid,i){
+  if(!progress[cid]) progress[cid]=[];
+  if(progress[cid].includes(i)) return;
+  progress[cid].push(i);
+  saveLocalProgress(progress);
+  if(sb && currentUser){
+    sb.from('progress').upsert({
+      user_id: currentUser.id, course_id: cid, lesson_index: i
+    }, { onConflict: 'user_id,course_id,lesson_index' }).then(({error})=>{
+      if(error) console.warn('progress sync failed:', error.message);
+    });
+  }
+}
+
+async function loadCloudProgress(){
+  if(!sb || !currentUser) return;
+  const { data, error } = await sb.from('progress').select('course_id,lesson_index').eq('user_id', currentUser.id);
+  if(error){ console.warn('could not load cloud progress:', error.message); return; }
+  const merged = {};
+  data.forEach(row=>{
+    if(!merged[row.course_id]) merged[row.course_id]=[];
+    merged[row.course_id].push(row.lesson_index);
+  });
+  // merge with any local progress made before login
+  Object.keys(progress).forEach(cid=>{
+    if(!merged[cid]) merged[cid]=[];
+    progress[cid].forEach(i=>{
+      if(!merged[cid].includes(i)){
+        merged[cid].push(i);
+        sb.from('progress').upsert({ user_id:currentUser.id, course_id:cid, lesson_index:i },
+          { onConflict:'user_id,course_id,lesson_index' }).then(()=>{});
+      }
+    });
+  });
+  progress = merged;
+  saveLocalProgress(progress);
+}
+
+function coursePct(cid){
+  const c=COURSES[cid]; if(!c) return 0;
+  return Math.round(((progress[cid]||[]).length / c.lessons.length)*100);
+}
+
+/* ================= ROUTER ================= */
+let currentCourse=null, currentLesson=0, quizState={q:0};
+
+function go(view, anchor){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-'+view).classList.add('on');
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active', b.dataset.nav===view));
+  document.getElementById('nav').classList.remove('open');
+  if(view==='courses') renderCatalog(activeFilter);
+  if(view==='home') renderHomeGrid();
+  location.hash = view==='player' ? 'course-'+currentCourse : view;
+  if(anchor){ setTimeout(()=>{ const el=document.getElementById(anchor); if(el) el.scrollIntoView({behavior:'smooth'}); },60); }
+  else window.scrollTo({top:0});
+  requestAnimationFrame(observeReveals);
+}
+
+function openCourse(cid){
+  const cat = CATALOG.find(c=>c.id===cid);
+  if(!cat) return;
+  if(!cat.live){ toast(cat.title+' drops soon — you\u2019re on the list! 🔔'); return; }
+  if(sb && !currentUser){
+    pendingCourse = cid;
+    openAuth('login', 'Log in to start "'+cat.title+'" and save your progress.');
+    return;
+  }
+  currentCourse=cid; currentLesson=0; quizState={q:0};
+  go('player');
+  renderPlayer();
+}
+let pendingCourse=null;
+
+window.addEventListener('hashchange', routeFromHash);
+function routeFromHash(){
+  const h=location.hash.replace('#','');
+  if(h.startsWith('course-')){ const cid=h.slice(7); if(COURSES[cid] && currentCourse!==cid){ currentCourse=cid; currentLesson=0; quizState={q:0};
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    document.getElementById('view-player').classList.add('on'); renderPlayer(); } }
+  else if(h==='courses' && !document.getElementById('view-courses').classList.contains('on')) go('courses');
+  else if(h==='home' && !document.getElementById('view-home').classList.contains('on')) go('home');
+}
+
+/* ================= TOAST ================= */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),3200);
+}
+
+/* ================= CARD RENDERING ================= */
+function courseCard(c){
+  const pct = c.live ? coursePct(c.id) : 0;
+  return `
+  <div class="ccard reveal" onclick="openCourse('${c.id}')" role="button" tabindex="0"
+       onkeydown="if(event.key==='Enter')openCourse('${c.id}')">
+    <div class="ccard-thumb" style="background:${c.grad}">
+      <span class="ccard-live ${c.live?'playable':'soon'}">${c.live?'▶ PLAYABLE':'COMING SOON'}</span>
+      <span class="emoji">${c.emoji}</span>
+    </div>
+    <div class="ccard-body">
+      <div class="ccard-tags">${c.tags.map(([t,cls])=>`<span class="tag ${cls}">${t}</span>`).join('')}</div>
+      <h3>${c.title}</h3>
+      <div class="ccard-desc">${c.desc}</div>
+      ${pct>0?`<div class="ccard-progress"><div style="width:${pct}%"></div></div>`:''}
+      <div class="ccard-meta">
+        <span>${c.live?`<span class="stars">★★★★★</span> ${c.rating} (${c.reviews})`:'In production'}</span>
+        <span>${c.lessons} lessons</span>
+      </div>
+      <div class="ccard-foot">
+        <div><span class="price">$20</span><span class="price-old">$49</span></div>
+        <button class="enroll-btn ${c.live?'':'ghosted'}" onclick="event.stopPropagation();openCourse('${c.id}')">
+          ${c.live ? (pct>0 ? (pct>=100?'Replay':'Continue') : 'Start now') : 'Notify me'}
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHomeGrid(){
+  document.getElementById('homeGrid').innerHTML =
+    CATALOG.slice(0,3).map(courseCard).join('');
+  requestAnimationFrame(observeReveals);
+}
+
+let activeFilter='All';
+function renderCatalog(filter='All'){
+  activeFilter=filter;
+  const cats=['All',...new Set(CATALOG.map(c=>c.cat))];
+  document.getElementById('catalogFilters').innerHTML =
+    cats.map(f=>`<button class="filter ${f===filter?'active':''}" onclick="renderCatalog('${f}')">${f}</button>`).join('');
+  const list = filter==='All' ? CATALOG : CATALOG.filter(c=>c.cat===filter);
+  document.getElementById('catalogGrid').innerHTML = list.map(courseCard).join('');
+  requestAnimationFrame(observeReveals);
+}
+
+/* ================= PLAYER ================= */
+function renderPlayer(){
+  const course=COURSES[currentCourse];
+  if(!course) return;
+  const cat=CATALOG.find(c=>c.id===currentCourse);
+  document.getElementById('playerTitle').textContent=course.title;
+  document.getElementById('playerSub').textContent=course.sub;
+  document.getElementById('courseSwitch').innerHTML =
+    CATALOG.filter(c=>c.live).map(c=>
+      `<button class="cswitch ${c.id===currentCourse?'active':''}" onclick="switchCourse('${c.id}')">${c.emoji} ${c.title}</button>`
+    ).join('');
+  renderSidebar();
+  renderLesson();
+}
+
+function switchCourse(cid){
+  currentCourse=cid; currentLesson=0; quizState={q:0};
+  location.hash='course-'+cid;
+  renderPlayer();
+}
+
+function renderSidebar(){
+  const course=COURSES[currentCourse];
+  const done=(progress[currentCourse]||[]).length;
+  let html='<div class="sidebar-label">Lessons</div>';
+  course.lessons.forEach((l,i)=>{
+    const cls = isDone(currentCourse,i) ? 'lesson-item done' : i===currentLesson ? 'lesson-item active' : 'lesson-item';
+    const mark = isDone(currentCourse,i) ? '✓' : i+1;
+    html+=`<button class="${i===currentLesson?cls+' active':cls}" onclick="goLesson(${i})">
+      <span class="lesson-num">${mark}</span><span>${l.title}</span></button>`;
+  });
+  html+=`<div class="sidebar-progress">
+    <div class="pl"><span>PROGRESS</span><span>${done}/${course.lessons.length}</span></div>
+    <div class="pbar"><div style="width:${coursePct(currentCourse)}%"></div></div>
+  </div>`;
+  document.getElementById('sidebar').innerHTML=html;
+}
+
+function goLesson(i){
+  currentLesson=i; quizState={q:0};
+  renderSidebar(); renderLesson();
+}
+
+function completeAndNext(){
+  const course=COURSES[currentCourse];
+  markDone(currentCourse,currentLesson);
+  if(currentLesson < course.lessons.length-1){
+    goLesson(currentLesson+1);
+  } else {
+    renderSidebar(); renderLesson();
+    toast('Course complete! 🎉 You finished '+course.title);
+  }
+}
+
+function renderLesson(){
+  const course=COURSES[currentCourse];
+  const lesson=course.lessons[currentLesson];
+  const total=course.lessons.length;
+
+  let html=`<div class="lesson-header">
+    <div class="lesson-tag">${lesson.tag}</div>
+    <div class="lesson-title-big">${lesson.title}</div>
+    <div class="lesson-desc">${lesson.desc}</div>
+  </div>`;
+
+  if(lesson.type==='editor'){
+    const escaped=lesson.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    html+=`<div class="editor-wrap">
+      <div class="editor-bar">
+        <div class="editor-bar-left"><span class="dot" style="background:var(--cyan)"></span>index.html</div>
+        <button class="run-btn" onclick="runCode()">▶ RUN</button>
+      </div>
+      <div class="editor-grid">
+        <textarea class="code" id="codeTA" spellcheck="false" aria-label="Code editor">${escaped}</textarea>
+        <iframe class="preview" id="previewFrame" title="Code preview"></iframe>
+      </div>
+      <div class="hint">💡 ${lesson.hint}</div>
+    </div>`;
+  } else if(lesson.type==='quiz'){
+    html+=renderQuiz(lesson);
+  } else if(lesson.type==='uiux'){
+    html+=renderUIUX(lesson);
+  }
+
+  const last = currentLesson===total-1;
+  html+=`<div class="lesson-nav">
+    <button class="nav-btn" onclick="goLesson(${currentLesson-1})" ${currentLesson===0?'disabled':''}>← Back</button>
+    <button class="nav-btn primary" onclick="completeAndNext()">${last ? '✓ Finish course' : 'Complete & next →'}</button>
+  </div>`;
+
+  document.getElementById('pmain').innerHTML=html;
+  if(lesson.type==='editor') setTimeout(runCode,80);
+}
+
+function runCode(){
+  const ta=document.getElementById('codeTA');
+  const frame=document.getElementById('previewFrame');
+  if(ta&&frame) frame.srcdoc=ta.value;
+}
+
+/* ================= QUIZ ================= */
+function renderQuiz(lesson){
+  if(quizState.q>=lesson.questions.length){
+    return `<div class="quiz-wrap" id="quizWrap"><div class="quiz-done">
+      <div class="big">🎉</div>
+      <div class="t">Quiz complete!</div>
+      <div class="s">Hit "Complete & next" to lock it in.</div>
+    </div></div>`;
+  }
+  const q=lesson.questions[quizState.q];
+  return `<div class="quiz-wrap" id="quizWrap">
+    <div class="quiz-prog">Question ${quizState.q+1} of ${lesson.questions.length}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>
+      `<button class="qopt" onclick="answerQ(${i})">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="qfb"></div>
+    <button class="quiz-next" id="qnext" onclick="nextQ()">Next question →</button>
+  </div>`;
+}
+
+function answerQ(picked){
+  const lesson=COURSES[currentCourse].lessons[currentLesson];
+  const correct=lesson.questions[quizState.q].correct;
+  document.querySelectorAll('.qopt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===correct) b.classList.add('correct');
+    else if(i===picked) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('qfb');
+  fb.style.color = picked===correct ? 'var(--green)' : 'var(--red)';
+  fb.textContent = picked===correct ? '✓ Correct!' : '✗ Not quite — the green one is right.';
+  const nx=document.getElementById('qnext');
+  if(nx) nx.style.display='inline-block';
+}
+
+function nextQ(){
+  const lesson=COURSES[currentCourse].lessons[currentLesson];
+  quizState.q++;
+  if(quizState.q>=lesson.questions.length){
+    document.getElementById('quizWrap').innerHTML=`<div class="quiz-done">
+      <div class="big">🎉</div>
+      <div class="t">Quiz complete!</div>
+      <div class="s">Hit "Complete & next" to lock it in.</div>
+    </div>`;
+  } else {
+    document.getElementById('quizWrap').outerHTML=renderQuiz(lesson);
+  }
+}
+
+/* ================= UI/UX DEMOS ================= */
+function renderUIUX(lesson){
+  if(lesson.demoType==='color'){
+    const sw=[['#ffffff','White'],['#e8e8f0','Light gray'],['#888899','Mid gray'],['#444455','Dark gray'],['#00c3ff','Blue'],['#ff4466','Red']];
+    return `<div class="demo-card">
+      <h4>Pick a text color — see if it passes contrast on a dark background</h4>
+      <div class="swatch-row">${sw.map(([bg,name])=>
+        `<button class="swatch" style="background:${bg};color:#000" onclick="checkContrast('${bg}','${name}')">${name}</button>`).join('')}</div>
+      <div class="demo-result" id="contrastResult">Click a swatch to check its WCAG contrast ratio against #0a0a0d.</div>
+    </div>`;
+  }
+  if(lesson.demoType==='type'){
+    const rows=[
+      ['Page title','32px · weight 700 · line-height 1.2','font-size:32px;font-weight:700;line-height:1.2;font-family:var(--display)'],
+      ['Section heading','22px · weight 600 · line-height 1.3','font-size:22px;font-weight:600;line-height:1.3;font-family:var(--display)'],
+      ['Body text','16px · weight 400 · line-height 1.7','font-size:16px;font-weight:400;line-height:1.7'],
+      ['Caption / label','12px · weight 500 · uppercase + letter-spacing','font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:1.5px;font-family:var(--mono)'],
+    ];
+    return `<div class="demo-card">
+      <h4>Typography scale — click each to see the rule</h4>
+      ${rows.map(([name,rule,css])=>
+        `<div class="type-sample" style="${css}" onclick="document.getElementById('typeRule').textContent='Rule: ${rule}'">${name}</div>`).join('')}
+      <div id="typeRule" style="margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--cyan);min-height:18px"></div>
+    </div>`;
+  }
+  if(lesson.demoType==='spacing'){
+    const sizes=[[4,'tight','icon gaps, badge padding'],[8,'small','icon gaps, badge padding'],[12,'inner','card inner spacing'],[16,'base','card inner spacing'],[24,'section','between components'],[32,'large','section breaks'],[48,'hero','section breaks']];
+    return `<div class="demo-card">
+      <h4>4px spacing grid — click a size to see where it's used</h4>
+      <div class="sp-row">${sizes.map(([n,label,use])=>
+        `<button class="sp-box" style="width:${Math.min(n*2.2,86)}px;height:${Math.min(n*2.2,86)}px;min-width:38px;min-height:38px"
+          onclick="document.getElementById('spRule').textContent='${n}px (${label}) — use for: ${use}'">${n}</button>`).join('')}</div>
+      <div id="spRule" style="font-family:var(--mono);font-size:12px;color:var(--purple);min-height:18px">Click a box to learn when to use that spacing.</div>
+    </div>`;
+  }
+  return '';
+}
+
+window.checkContrast=function(hex,name){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const lum=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+  const L=.2126*lum(r)+.7152*lum(g)+.0722*lum(b);
+  const bgL=.004; // luminance of #0a0a0d
+  const ratio=Math.round(((Math.max(L,bgL)+.05)/(Math.min(L,bgL)+.05))*10)/10;
+  const pass=ratio>=4.5;
+  document.getElementById('contrastResult').innerHTML =
+    `<strong style="color:${pass?'var(--green)':'var(--red)'}">${name}</strong> on dark bg: <strong>${ratio}:1</strong> — ${pass?'✓ Passes WCAG AA':'✗ Fails WCAG AA (needs 4.5:1)'}`;
+};
+
+/* ================= HERO LIVE EDITOR ================= */
+const HERO_SNIPPET=`<style>
+  body { background:#0d0d12; margin:0;
+    height:100vh; display:grid; place-items:center;
+    font-family:sans-serif; }
+  h1 { color:#00c3ff; font-size:34px; }
+  h1 span { color:#00ff99; }
+<\/style>
+
+<h1>You can <span>code</span>.</h1>`;
+
+function initHeroEditor(){
+  const ta=document.getElementById('heroCode');
+  const frame=document.getElementById('heroPreview');
+  const hint=document.getElementById('heroHint');
+  if(!ta||!frame) return;
+  const reduce=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const renderNow=()=>{ frame.srcdoc=ta.value; };
+  ta.addEventListener('input',renderNow);
+
+  if(reduce){
+    ta.value=HERO_SNIPPET; renderNow();
+    hint.textContent='// it\u2019s live — edit anything';
+    return;
+  }
+  ta.value=''; ta.readOnly=true;
+  hint.textContent='// watch this…';
+  let i=0;
+  const speed=14;
+  const typer=setInterval(()=>{
+    i+=2;
+    ta.value=HERO_SNIPPET.slice(0,i);
+    ta.scrollTop=ta.scrollHeight;
+    if(i%18===0) renderNow();
+    if(i>=HERO_SNIPPET.length){
+      clearInterval(typer);
+      ta.value=HERO_SNIPPET; renderNow();
+      ta.readOnly=false;
+      hint.textContent='// ← it\u2019s live. edit anything — this is lesson zero.';
+    }
+  },speed);
+}
+
+/* ================= MARQUEE ================= */
+function initStrip(){
+  const items=[['🐍','Python'],['🎮','Game Dev'],['🌐','Web Design'],['🤖','AI Projects'],['🗺️','UEFN / Fortnite'],['📱','App Dev'],['🎨','UI/UX']];
+  const half=items.map(([e,t])=>`<div class="strip-item">${e} <b>${t}</b></div>`).join('');
+  document.getElementById('stripInner').innerHTML=half+half;
+}
+
+/* ================= SCROLL REVEAL ================= */
+let revealObserver;
+function observeReveals(){
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+    return;
+  }
+  if(!revealObserver){
+    revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); revealObserver.unobserve(en.target); } });
+    },{threshold:.12});
+  }
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>revealObserver.observe(el));
+}
+
+/* ================= AUTH ================= */
+let authMode='login';
+
+function renderAuthSlot(){
+  const slot=document.getElementById('authSlot');
+  if(!sb){ slot.innerHTML=''; return; } // no backend configured — auth hidden
+  if(currentUser){
+    const initial=(currentUser.name||currentUser.email||'?')[0].toUpperCase();
+    slot.innerHTML=`<div class="user-pill" onclick="handleSignOut()" title="Click to log out">
+      <span class="ua">${initial}</span>
+      <span class="un">${currentUser.name||currentUser.email}</span>
+      <span class="uc">▾</span>
+    </div>`;
+  } else {
+    slot.innerHTML=`<button class="auth-btn" onclick="openAuth('login')">Log in</button>`;
+  }
+}
+
+function openAuth(mode, subMsg){
+  if(!sb){ toast('Backend not configured yet — see comments at top of the script.'); return; }
+  setAuthMode(mode, subMsg);
+  document.getElementById('authBackdrop').classList.add('on');
+  setTimeout(()=>document.getElementById('authEmail').focus(),150);
+}
+function closeAuth(){
+  document.getElementById('authBackdrop').classList.remove('on');
+  pendingCourse=null;
+}
+function setAuthMode(mode, subMsg){
+  authMode=mode;
+  const isSignup = mode==='signup';
+  document.getElementById('authTitle').textContent = isSignup ? 'Create your account' : 'Welcome back';
+  document.getElementById('authSub').textContent = subMsg || (isSignup ? 'Free — takes 30 seconds.' : 'Log in to track your progress.');
+  document.getElementById('nameField').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
+  document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create account' : 'Log in';
+  document.getElementById('authSwitch').innerHTML = isSignup
+    ? "Already have an account? <a onclick=\"setAuthMode('login')\">Log in</a>"
+    : "New here? <a onclick=\"setAuthMode('signup')\">Create an account</a>";
+  hideAuthMsg();
+}
+function showAuthMsg(text, type){
+  const el=document.getElementById('authMsg');
+  el.textContent=text; el.className='modal-msg show '+(type==='ok'?'ok':'err');
+}
+function hideAuthMsg(){ document.getElementById('authMsg').className='modal-msg'; }
+
+async function handleAuthSubmit(e){
+  e.preventDefault();
+  if(!sb) return false;
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const name=document.getElementById('authName').value.trim();
+  const btn=document.getElementById('authSubmitBtn');
+  btn.disabled=true; hideAuthMsg();
+
+  if(authMode==='signup'){
+    const { data, error } = await sb.auth.signUp({
+      email, password, options:{ data:{ display_name: name || email.split('@')[0] } }
+    });
+    btn.disabled=false;
+    if(error){ showAuthMsg(error.message,'err'); return false; }
+    if(data.user && !data.session){
+      showAuthMsg('Check your inbox — confirm your email to finish creating your account.','ok');
+      return false;
+    }
+    onAuthSuccess(data.user);
+  } else {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled=false;
+    if(error){ showAuthMsg(error.message,'err'); return false; }
+    onAuthSuccess(data.user);
+  }
+  return false;
+}
+
+async function onAuthSuccess(user){
+  currentUser={ id:user.id, email:user.email, name:user.user_metadata?.display_name };
+  renderAuthSlot();
+  closeAuth();
+  await loadCloudProgress();
+  toast('Welcome'+(currentUser.name?', '+currentUser.name:'')+'! 👋');
+  if(pendingCourse){
+    const cid=pendingCourse; pendingCourse=null;
+    openCourse(cid);
+  } else if(document.getElementById('view-player').classList.contains('on')){
+    renderSidebar();
+  }
+  if(document.getElementById('view-home').classList.contains('on')) renderHomeGrid();
+  if(document.getElementById('view-courses').classList.contains('on')) renderCatalog(activeFilter);
+}
+
+async function handleSignOut(){
+  if(!sb) return;
+  await sb.auth.signOut();
+  currentUser=null;
+  renderAuthSlot();
+  toast('Logged out');
+  if(document.getElementById('view-home').classList.contains('on')) renderHomeGrid();
+  if(document.getElementById('view-courses').classList.contains('on')) renderCatalog(activeFilter);
+  if(document.getElementById('view-player').classList.contains('on')) go('home');
+}
+
+async function initAuth(){
+  if(!sb){ renderAuthSlot(); return; }
+  const { data } = await sb.auth.getSession();
+  if(data.session?.user){
+    const user=data.session.user;
+    currentUser={ id:user.id, email:user.email, name:user.user_metadata?.display_name };
+    await loadCloudProgress();
+  }
+  renderAuthSlot();
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(event==='SIGNED_OUT'){ currentUser=null; renderAuthSlot(); }
+  });
+}
+
+/* ================= BOOT ================= */
+initStrip();
+initHeroEditor();
+initAuth();
+renderHomeGrid();
+renderCatalog();
+observeReveals();
+if(location.hash) routeFromHash();
+</script>
+</body>
+</html>
